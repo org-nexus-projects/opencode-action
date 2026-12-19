@@ -1,0 +1,64 @@
+name: "opencode reply"
+description: "Answer /oc and /opencode comments on issues and pull requests with the OpenCode v2 CLI, posting the reply back as a comment."
+branding:
+  icon: "message-square"
+  color: "orange"
+
+inputs:
+  model:
+    description: "Model in provider/model or provider/model#variant format, e.g. opencode-go/kimi-k3.1-pro."
+    required: true
+  opencode_api_key:
+    description: "OpenCode API key (Zen/Go). Exposed to the CLI as OPENCODE_API_KEY."
+    required: true
+  prompt:
+    description: "Repository instructions sent before the GitHub context and the comment's request. Empty means a generic reply prompt."
+    required: false
+    default: ""
+  mentions:
+    description: "Comma-separated trigger prefixes, matched case-insensitively at the start of the comment."
+    required: false
+    default: "/oc,/opencode"
+  config:
+    description: "Path, relative to the workspace, of an OpenCode v2 config. It is installed as the system config (/etc/opencode/opencode.json), which outranks any config in the checked-out code. Empty uses the action's read-only config."
+    required: false
+    default: ""
+  agent:
+    description: "Primary agent to run. Empty uses OpenCode's default."
+    required: false
+    default: ""
+  version:
+    description: "OpenCode CLI version. 'latest' follows the current release."
+    required: false
+    default: "latest"
+  allowed_associations:
+    description: "Comma-separated author associations allowed to trigger a run."
+    required: false
+    default: "OWNER,MEMBER,COLLABORATOR"
+  github_token:
+    description: "Token used to react, read the pull request and post the reply."
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  reply:
+    description: "The reply posted, empty when the comment did not trigger a run."
+    value: ${{ steps.run.outputs.reply }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run opencode reply
+      id: run
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/run.sh"
+      env:
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_PROMPT: ${{ inputs.prompt }}
+        INPUT_MENTIONS: ${{ inputs.mentions }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_AGENT: ${{ inputs.agent }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_ALLOWED_ASSOCIATIONS: ${{ inputs.allowed_associations }}
+        OPENCODE_API_KEY: ${{ inputs.opencode_api_key }}
+        GH_TOKEN: ${{ inputs.github_token }}
