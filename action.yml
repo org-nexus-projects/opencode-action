@@ -28,9 +28,13 @@ inputs:
     required: false
     default: ""
   version:
-    description: "OpenCode CLI version. 'latest' follows the current release."
+    description: "OpenCode CLI version (an npm version or dist-tag). 'latest' follows the current release."
     required: false
     default: "latest"
+  allow_forks:
+    description: "Also answer on pull requests from forks. Off by default: the run has repository secrets."
+    required: false
+    default: "false"
   allowed_associations:
     description: "Comma-separated author associations allowed to trigger a run."
     required: false
@@ -60,5 +64,6 @@ runs:
         INPUT_AGENT: ${{ inputs.agent }}
         INPUT_VERSION: ${{ inputs.version }}
         INPUT_ALLOWED_ASSOCIATIONS: ${{ inputs.allowed_associations }}
+        INPUT_ALLOW_FORKS: ${{ inputs.allow_forks }}
         OPENCODE_API_KEY: ${{ inputs.opencode_api_key }}
         GH_TOKEN: ${{ inputs.github_token }}
